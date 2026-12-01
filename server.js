@@ -10,6 +10,11 @@ import { connectDB, MONGO_URL } from './db.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.SESSION_SECRET) {
+  console.error('SESSION_SECRET is missing, copy .env.example to .env and set it');
+  process.exit(1);
+}
+
 app.set('view engine', 'ejs');
 
 app.use('/health', healthRouter);
@@ -19,7 +24,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: MONGO_URL }),
