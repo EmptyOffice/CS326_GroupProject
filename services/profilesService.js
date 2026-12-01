@@ -5,8 +5,9 @@ import * as usersRepository from '../repositories/usersRepository.js';
 const MIN_AGE = 14;
 const MAX_AGE = 100;
 const MIN_START_AGE = 3;
+const MAX_CONTACT_LENGTH = 100;
 
-const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, availability }) => {
+const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, availability, contact }) => {
   if (!name || !age || !yearsPlayed || !availability) {
     return Err({ status: 400, message: 'Name, age, years played, and availability are required' });
   }
@@ -40,13 +41,25 @@ const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, avai
     }
   }
 
+  let parsedContact = null;
+  if (contact !== undefined && contact !== null) {
+    if (typeof contact !== 'string') {
+      return Err({ status: 400, message: 'Contact must be text' });
+    }
+    parsedContact = contact.trim() || null;
+    if (parsedContact && parsedContact.length > MAX_CONTACT_LENGTH) {
+      return Err({ status: 400, message: `Contact must be ${MAX_CONTACT_LENGTH} characters or fewer` });
+    }
+  }
+
   return Ok({
     name: name.trim(),
     age: parsedAge,
     yearsPlayed: parsedYears,
     ustaRating: parsedRating,
     ustaRanking: parsedRanking,
-    availability: availability.trim()
+    availability: availability.trim(),
+    contact: parsedContact
   });
 };
 
@@ -87,6 +100,11 @@ export const listProfiles = async (filters = {}, actor = undefined) => {
     profiles = profiles.filter(p => p.name.toLowerCase().includes(searchString));
   }
 
+  if (filters.availability) {
+    const searchString = filters.availability.toLowerCase();
+    profiles = profiles.filter(p => p.availability.toLowerCase().includes(searchString));
+  }
+
   if (filters.ustaRating) {
     const targetRating = parseFloat(filters.ustaRating);
     profiles = profiles.filter(p => p.ustaRating === targetRating);
@@ -101,6 +119,7 @@ export const listProfiles = async (filters = {}, actor = undefined) => {
   return Ok(profiles.map((profile) => ({
     ...profile,
     id: profile._id.toString(),
+    contact: actor ? profile.contact ?? null : null,
     canChange: canChange(profile, actor, admin),
   })));
 };
