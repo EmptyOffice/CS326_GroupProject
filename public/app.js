@@ -52,6 +52,13 @@ document.body.addEventListener('htmx:responseError', (event) => {
     announce(`Could not delete ${name}. Please try again.`);
 });
 
+document.querySelector("#search-form").addEventListener("reset", () => {
+    pendingMessage = 'Search cleared.';
+    setTimeout(() => {
+        htmx.ajax('GET', '/api/profiles/search', { target: '#profiles-list', swap: 'innerHTML' });
+    }, 0);
+});
+
 createForm.addEventListener("submit", async (event) => { 
     event.preventDefault();
     const data = Object.fromEntries(new FormData(createForm)); 

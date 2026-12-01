@@ -19,7 +19,7 @@
   <main class="max-w-4xl mx-auto space-y-8 px-4 pb-8">
     <section class="bg-white p-6 rounded-lg shadow-md">
       <h2 class="text-2xl font-bold mb-4">Search Players</h2>
-      <form hx-get="/api/profiles/search" hx-target="#profiles-list" hx-swap="innerHTML" class="flex flex-col md:flex-row gap-4">
+      <form id="search-form" hx-get="/api/profiles/search" hx-target="#profiles-list" hx-swap="innerHTML" class="flex flex-col md:flex-row gap-4">
         <label for="search-name" class="sr-only">Search by name</label>
         <input type="text" id="search-name" name="name" placeholder="Search by name..." class="flex-1 min-w-0 border border-gray-500 p-2 rounded">
         <label for="search-rating" class="sr-only">Exact USTA rating</label>
@@ -42,12 +42,12 @@
 
           <div>
             <label for="age" class="block font-bold mb-1">Age</label>
-            <input type="number" id="age" name="age" required class="w-full border border-gray-500 p-2 rounded">
+            <input type="number" id="age" name="age" min="14" max="100" required class="w-full border border-gray-500 p-2 rounded">
           </div>
 
           <div>
             <label for="yearsPlayed" class="block font-bold mb-1">Years Played</label>
-            <input type="number" id="yearsPlayed" name="yearsPlayed" required class="w-full border border-gray-500 p-2 rounded">
+            <input type="number" id="yearsPlayed" name="yearsPlayed" min="0" max="97" required class="w-full border border-gray-500 p-2 rounded">
           </div>
 
           <div>
@@ -57,12 +57,12 @@
 
           <div>
             <label for="ustaRating" class="block font-bold mb-1">USTA Rating (optional)</label>
-            <input type="number" step="0.5" id="ustaRating" name="ustaRating" class="w-full border border-gray-500 p-2 rounded">
+            <input type="number" step="0.5" min="1" max="7" id="ustaRating" name="ustaRating" class="w-full border border-gray-500 p-2 rounded">
           </div>
 
           <div>
             <label for="ustaRanking" class="block font-bold mb-1">USTA Ranking (optional)</label>
-            <input type="number" id="ustaRanking" name="ustaRanking" class="w-full border border-gray-500 p-2 rounded">
+            <input type="number" min="1" id="ustaRanking" name="ustaRanking" class="w-full border border-gray-500 p-2 rounded">
           </div>
         </div>
 

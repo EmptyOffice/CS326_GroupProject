@@ -2,19 +2,26 @@ import { Ok, Err } from '../result.js';
 import { getAll, findById, create, removeById } from '../repositories/profilesRepository.js';
 import * as usersRepository from '../repositories/usersRepository.js';
 
+const MIN_AGE = 14;
+const MAX_AGE = 100;
+const MIN_START_AGE = 3;
+
 const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, availability }) => {
   if (!name || !age || !yearsPlayed || !availability) {
     return Err({ status: 400, message: 'Name, age, years played, and availability are required' });
   }
 
   const parsedAge = parseInt(age, 10);
-  if (Number.isNaN(parsedAge) || parsedAge < 14) {
-    return Err({ status: 400, message: 'Age must be a valid number (14+)' });
+  if (Number.isNaN(parsedAge) || parsedAge < MIN_AGE || parsedAge > MAX_AGE) {
+    return Err({ status: 400, message: `Age must be a valid number between ${MIN_AGE} and ${MAX_AGE}` });
   }
 
   const parsedYears = parseInt(yearsPlayed, 10);
   if (Number.isNaN(parsedYears) || parsedYears < 0) {
     return Err({ status: 400, message: 'Years played must be a valid number (0+)' });
+  }
+  if (parsedYears > parsedAge - MIN_START_AGE) {
+    return Err({ status: 400, message: `Years played is too high for an age of ${parsedAge} (players can't have started before age ${MIN_START_AGE})` });
   }
 
   let parsedRating = null;
