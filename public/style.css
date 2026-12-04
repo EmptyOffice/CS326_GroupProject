@@ -224,6 +224,9 @@
   .fixed {
     position: fixed;
   }
+  .relative {
+    position: relative;
+  }
   .isolate {
     isolation: isolate;
   }
@@ -305,8 +308,8 @@
   .max-w-md {
     max-width: var(--container-md);
   }
-  .min-w-0 {
-    min-width: 0px;
+  .min-w-\[10rem\] {
+    min-width: 10rem;
   }
   .flex-1 {
     flex: 1;
@@ -563,6 +566,9 @@
     }
   }
   @media (width >= 48rem) {
+    .md\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
     .md\:mt-0 {
       margin-top: 0px;
     }
@@ -571,6 +577,9 @@
     }
     .md\:flex-row {
       flex-direction: row;
+    }
+    .md\:flex-wrap {
+      flex-wrap: wrap;
     }
     .md\:items-center {
       align-items: center;

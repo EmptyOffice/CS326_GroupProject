@@ -30,8 +30,8 @@ Instructions to run the server:
 The Player Profiles page lets you create a tennis player profile and search through all the players that have signed up.
 
 1. **Go to the profiles page:** Start the server and open http://localhost:3000. Click the **Find a Partner** button on the home page, or go straight to http://localhost:3000/profiles. All saved players show up as cards under **Players** at the bottom of the page.
-2. **Create a player profile:** Fill out the **Create a Profile** form. Name, age (14-100), years played, and availability are required. Years played can't be more than your age minus 3. USTA rating (1.0 - 7.0) and USTA ranking are optional, so players without a USTA rating can still sign up. Click **Create Profile** and the new player's card shows up in the list. The profile is saved to our MongoDB database, so it will still be there after the server restarts.
-3. **Search the directory:** In the **Search Players** form, type part of a name, an exact USTA rating, and/or a max USTA ranking, then click **Search**. The list updates to only show matching players. Click **Clear** to empty the search boxes and show every player again. Note that a max USTA ranking only matches players who have a ranking, so unranked players are hidden when it is set.
+2. **Create a player profile:** Fill out the **Create a Profile** form. Name, age (14-100), years played, and availability are required. Years played can't be more than your age minus 3. USTA rating (1.0 - 7.0) and USTA ranking are optional, so players without a USTA rating can still sign up. Contact (an email or phone number, up to 100 characters) is also optional, and it is only shown to logged-in players so they can reach you to set up a match. Click **Create Profile** and the new player's card shows up in the list. The profile is saved to our MongoDB database, so it will still be there after the server restarts.
+3. **Search the directory:** In the **Search Players** form, type part of a name, part of a player's availability (like "weekend"), an exact USTA rating, and/or a max USTA ranking, then click **Search**. The list updates to only show matching players. Click **Clear** to empty the search boxes and show every player again. Note that a max USTA ranking only matches players who have a ranking, so unranked players are hidden when it is set.
 
 ## Sprint 3 Updates
 * **Database Migration:** Replaced `profiles.json` with a MongoDB database using Mongoose (isolating database operations within the Repository layer.)
@@ -44,8 +44,8 @@ The Player Profiles page lets you create a tennis player profile and search thro
 ### Feature: Player Profiles API
 The backend currently exposes API for managing player profiles at the `/api/profiles` route.
 
-- **Fetching Profiles:** Sending a `GET` request to `/api/profiles` returns an HTML partial (via EJS) of all registered players, designed to be swapped directly into the DOM using HTMX. You can also append query parameters to filter the results (e.g., `?name=william`, `?ustaRating=4.5`, or `?ustaRanking=10`).
-- **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0) and `ustaRanking` (positive number).
+- **Fetching Profiles:** Sending a `GET` request to `/api/profiles` returns an HTML partial (via EJS) of all registered players, designed to be swapped directly into the DOM using HTMX. You can also append query parameters to filter the results (e.g., `?name=william`, `?availability=weekends`, `?ustaRating=4.5`, or `?ustaRanking=10`). A player's contact is only included when the request comes from a logged-in user.
+- **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0), `ustaRanking` (positive number), and `contact` (string, up to 100 characters).
 - **What Happens After:** The server's service layer intercepts the request to validate all fields. If the data is malformed or missing required fields, it returns a `400 Bad Request` with a descriptive error message. If the data is valid, the repository assigns the player a unique ID, saves the new profile to MongoDB, and returns a `201 Created` status containing the newly saved profile object.
 
 ### API Request Flow
@@ -160,5 +160,5 @@ To run the automated tests for this application, run the following command in yo
 `npm test`
 
 The tests run without a database (the repository is mocked) and are in `__tests__/`:
-- `profilesService.test.js`: profile validation (including boundary values for age, years played and USTA rating), search, delete, and the authorization rule (owner, admin, and a non-owner getting `403`)
+- `profilesService.test.js`: profile validation (including boundary values for age, years played and USTA rating, and the contact field), search (name and availability), delete, who can see a player's contact, and the authorization rule (owner, admin, and a non-owner getting `403`)
 - `health.test.js`: `GET /health` returns `200` JSON with `status: "ok"` and works with no cookie
