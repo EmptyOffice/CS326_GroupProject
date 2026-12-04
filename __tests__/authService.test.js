@@ -39,6 +39,7 @@ test("signup returns 409 when the email already exists", async () => {
   });
   expect(result.ok).toBe(false);
   expect(result.error.status).toBe(409);
+  expect(usersRepository.create).not.toHaveBeenCalled();
 });
 
 test("signup always makes the user a member even if role admin is sent", async () => {
@@ -52,6 +53,9 @@ test("signup always makes the user a member even if role admin is sent", async (
 
   expect(result.ok).toBe(true);
   expect(result.value.role).toBe("member");
+  expect(usersRepository.create).toHaveBeenCalledWith(     
+    expect.objectContaining({ role: "member" }),
+  );
 });
 
 test("login returns 401 for a wrong password", async () => {
