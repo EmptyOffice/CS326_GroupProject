@@ -2,19 +2,27 @@ import { Ok, Err } from '../result.js';
 import { getAll, findById, create, removeById } from '../repositories/profilesRepository.js';
 import * as usersRepository from '../repositories/usersRepository.js';
 
-const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, availability }) => {
+const MIN_AGE = 14;
+const MAX_AGE = 100;
+const MIN_START_AGE = 3;
+const MAX_CONTACT_LENGTH = 100;
+
+const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, availability, contact }) => {
   if (!name || !age || !yearsPlayed || !availability) {
     return Err({ status: 400, message: 'Name, age, years played, and availability are required' });
   }
 
   const parsedAge = parseInt(age, 10);
-  if (Number.isNaN(parsedAge) || parsedAge < 14) {
-    return Err({ status: 400, message: 'Age must be a valid number (14+)' });
+  if (Number.isNaN(parsedAge) || parsedAge < MIN_AGE || parsedAge > MAX_AGE) {
+    return Err({ status: 400, message: `Age must be a valid number between ${MIN_AGE} and ${MAX_AGE}` });
   }
 
   const parsedYears = parseInt(yearsPlayed, 10);
   if (Number.isNaN(parsedYears) || parsedYears < 0) {
     return Err({ status: 400, message: 'Years played must be a valid number (0+)' });
+  }
+  if (parsedYears > parsedAge - MIN_START_AGE) {
+    return Err({ status: 400, message: `Years played is too high for an age of ${parsedAge} (players can't have started before age ${MIN_START_AGE})` });
   }
 
   let parsedRating = null;
@@ -33,13 +41,25 @@ const validateProfile = ({ name, age, yearsPlayed, ustaRating, ustaRanking, avai
     }
   }
 
+  let parsedContact = null;
+  if (contact !== undefined && contact !== null) {
+    if (typeof contact !== 'string') {
+      return Err({ status: 400, message: 'Contact must be text' });
+    }
+    parsedContact = contact.trim() || null;
+    if (parsedContact && parsedContact.length > MAX_CONTACT_LENGTH) {
+      return Err({ status: 400, message: `Contact must be ${MAX_CONTACT_LENGTH} characters or fewer` });
+    }
+  }
+
   return Ok({
     name: name.trim(),
     age: parsedAge,
     yearsPlayed: parsedYears,
     ustaRating: parsedRating,
     ustaRanking: parsedRanking,
-    availability: availability.trim()
+    availability: availability.trim(),
+    contact: parsedContact
   });
 };
 
@@ -80,6 +100,11 @@ export const listProfiles = async (filters = {}, actor = undefined) => {
     profiles = profiles.filter(p => p.name.toLowerCase().includes(searchString));
   }
 
+  if (filters.availability) {
+    const searchString = filters.availability.toLowerCase();
+    profiles = profiles.filter(p => p.availability.toLowerCase().includes(searchString));
+  }
+
   if (filters.ustaRating) {
     const targetRating = parseFloat(filters.ustaRating);
     profiles = profiles.filter(p => p.ustaRating === targetRating);
@@ -94,6 +119,7 @@ export const listProfiles = async (filters = {}, actor = undefined) => {
   return Ok(profiles.map((profile) => ({
     ...profile,
     id: profile._id.toString(),
+    contact: actor ? profile.contact ?? null : null,
     canChange: canChange(profile, actor, admin),
   })));
 };

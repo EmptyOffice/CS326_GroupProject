@@ -7,6 +7,9 @@
         <h3 class="text-xl font-bold text-gray-800"><%= profile.name %></h3>
         <p class="text-gray-600">Age: <%= profile.age %> | Years Played: <%= profile.yearsPlayed %></p>
         <p class="text-gray-500 text-sm mt-1">Availability: <%= profile.availability %></p>
+        <% if (profile.contact) { %>
+          <p class="text-gray-600 text-sm mt-1">Contact: <%= profile.contact %></p>
+        <% } %>
       </div>
       <div class="mt-4 md:mt-0 flex flex-col md:items-end gap-2">
         <% if (profile.ustaRating) { %>
