@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 jest.unstable_mockModule('../repositories/profilesRepository.js', () => ({
   getAll: jest.fn(),
   findById: jest.fn(),
+  findByOwner: jest.fn(),
   create: jest.fn((data) => ({ id: 'fake-id', ...data })),
   updateById: jest.fn(),
   removeById: jest.fn(),

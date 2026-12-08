@@ -10,6 +10,11 @@ export const findById = async (id) => {
   return Profile.findById(id).lean();
 };
 
+export const findByOwner = async (ownerId) => {
+  if (!mongoose.isValidObjectId(ownerId)) return null;
+  return Profile.findOne({ ownerId }).lean();
+};
+
 export const create = async (data) => {
   const profile = await Profile.create(data);
   return profile.toObject();
