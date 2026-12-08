@@ -55,13 +55,13 @@ describe('createProfile', () => {
   });
   describe('yearsPlayed values', () => {
     test.each([
-      ['34', '99', false],
-      ['20', '18', false],
-      ['20', '17', true],
-      ['20', '0', true],
-      ['20', '-5', false],
-    ])('createProfile checks %s yearsPlayed at age %s (expected: %s)', async (age, yearsPlayed, expected) => {
-      const result = await createProfile({ ...profile, age, yearsPlayed }, mockUser1);
+      ['99', '34', false],
+      ['18', '20', false],
+      ['17', '20', true],
+      ['0', '20', true],
+      ['-5', '20', false],
+    ])('createProfile checks %s yearsPlayed at age %s (expected: %s)', async (yearsPlayed, age, expected) => {
+      const result = await createProfile({ ...profile, yearsPlayed, age }, mockUser1);
       expect(result.ok).toBe(expected);
     });
   });
