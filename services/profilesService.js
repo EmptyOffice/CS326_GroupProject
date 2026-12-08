@@ -1,5 +1,5 @@
 import { Ok, Err } from '../result.js';
-import { getAll, findById, create, removeById } from '../repositories/profilesRepository.js';
+import { getAll, findById, findByOwner, create, removeById } from '../repositories/profilesRepository.js';
 import * as usersRepository from '../repositories/usersRepository.js';
 
 const MIN_AGE = 14;
@@ -86,6 +86,11 @@ const canChange = (profile, actor, admin) => Boolean(actor) && (admin || profile
 export const createProfile = async (data, actor) => {
   const result = validateProfile(data);
   if (!result.ok) return result;
+
+  const existing = await findByOwner(actor.id);
+  if (existing) {
+    return Err({ status: 409, message: 'You already have a profile, delete it first if you want to make a new one' });
+  }
 
   const newProfile = await create({ ...result.value, ownerId: actor.id });
   return Ok(newProfile);

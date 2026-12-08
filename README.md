@@ -30,7 +30,7 @@ Instructions to run the server:
 The Player Profiles page lets you create a tennis player profile and search through all the players that have signed up.
 
 1. **Go to the profiles page:** Start the server and open http://localhost:3000. Click the **Find a Partner** button on the home page, or go straight to http://localhost:3000/profiles. All saved players show up as cards under **Players** at the bottom of the page.
-2. **Create a player profile:** Fill out the **Create a Profile** form. Name, age (14-100), years played, and availability are required. Years played can't be more than your age minus 3. USTA rating (1.0 - 7.0) and USTA ranking are optional, so players without a USTA rating can still sign up. Contact (an email or phone number, up to 100 characters) is also optional, and it is only shown to logged-in players so they can reach you to set up a match. Click **Create Profile** and the new player's card shows up in the list. The profile is saved to our MongoDB database, so it will still be there after the server restarts.
+2. **Create a player profile:** You need to be logged in first (see **Accounts and Login** below). If you're logged out, the form is replaced with a message telling you to log in or sign up. Each account can only have one profile, so if you already made one you have to delete it before making a new one. Fill out the **Create a Profile** form. Name, age (14-100), years played, and availability are required. Years played can't be more than your age minus 3. USTA rating (1.0 - 7.0) and USTA ranking are optional, so players without a USTA rating can still sign up. Contact (an email or phone number, up to 100 characters) is also optional, and it is only shown to logged-in players so they can reach you to set up a match. Click **Create Profile** and the new player's card shows up in the list. The profile is saved to our MongoDB database, so it will still be there after the server restarts.
 3. **Search the directory:** In the **Search Players** form, type part of a name, part of a player's availability (like "weekend"), an exact USTA rating, and/or a max USTA ranking, then click **Search**. The list updates to only show matching players. Click **Clear** to empty the search boxes and show every player again. Note that a max USTA ranking only matches players who have a ranking, so unranked players are hidden when it is set.
 
 ## Sprint 3 Updates
@@ -45,8 +45,8 @@ The Player Profiles page lets you create a tennis player profile and search thro
 The backend currently exposes API for managing player profiles at the `/api/profiles` route.
 
 - **Fetching Profiles:** Sending a `GET` request to `/api/profiles` returns an HTML partial (via EJS) of all registered players, designed to be swapped directly into the DOM using HTMX. You can also append query parameters to filter the results (e.g., `?name=william`, `?availability=weekends`, `?ustaRating=4.5`, or `?ustaRanking=10`). A player's contact is only included when the request comes from a logged-in user.
-- **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0), `ustaRanking` (positive number), and `contact` (string, up to 100 characters).
-- **What Happens After:** The server's service layer intercepts the request to validate all fields. If the data is malformed or missing required fields, it returns a `400 Bad Request` with a descriptive error message. If the data is valid, the repository assigns the player a unique ID, saves the new profile to MongoDB, and returns a `201 Created` status containing the newly saved profile object.
+- **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. You have to be logged in, otherwise it returns `401`. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0), `ustaRanking` (positive number), and `contact` (string, up to 100 characters).
+- **What Happens After:** The server's service layer intercepts the request to validate all fields. If the data is malformed or missing required fields, it returns a `400 Bad Request` with a descriptive error message. If the logged in user already has a profile, it returns `409 Conflict` and nothing gets saved. If the data is valid, the repository assigns the player a unique ID, saves the new profile to MongoDB, and returns a `201 Created` status containing the newly saved profile object.
 
 ### API Request Flow
 Here is the path of how client requests like fetching or creating a profile flow through our application backend:
@@ -183,6 +183,16 @@ Additionally, three new tests have been implemented for these new authorization 
 
 Since old profiles can only be deleted by an admin, test data needs to be cleared, or make-admin has to be used.
 
+## Profile Rules (Sprint 5)
+Two rules were added for making profiles:
+- Only logged in users can make a profile. When you're logged out, the **Create a Profile** form doesn't show and you get a message with links to log in or sign up instead.
+- Each account can only have one profile. Trying to make a second one shows the error "You already have a profile, delete it first if you want to make a new one" and the server returns `409`.
+
+How to check:
+1. Log out and go to http://localhost:3000/profiles. The create form is gone and the log in / sign up message shows instead.
+2. Log in, create a profile, then try to create another one. The second one is blocked with the error above.
+3. Delete your profile and create one again. It works since you don't have one anymore.
+
 
 ## Testing
 To run the automated tests for this application, run the following command in your terminal:
@@ -191,3 +201,5 @@ To run the automated tests for this application, run the following command in yo
 The tests run without a database (the repository is mocked) and are in `__tests__/`:
 - `profilesService.test.js`: profile validation (including boundary values for age, years played and USTA rating, and the contact field), search (name and availability), delete, who can see a player's contact, and the authorization rule (owner, admin, and a non-owner getting `403`)
 - `health.test.js`: `GET /health` returns `200` JSON with `status: "ok"` and works with no cookie
+- `authService.test.js`: signup and login rules (missing email or password, short passwords, duplicate emails getting `409`, new accounts always being members, wrong passwords getting `401`, and the password hash never being sent back)
+- `profileLimit.test.js`: the one profile per account rule (creating works when you have no profile, a second profile gets `409`, and an invalid form still gets `400` first)
