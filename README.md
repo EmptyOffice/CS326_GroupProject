@@ -153,7 +153,7 @@ Profiles can only be deleted by their owner or an admin. A non-admin and/or non-
 1. Sign up for an account by pasting the following command, replacing `"USER@email.com"` and `"PASSWORD"` accordingly if you wish:
   `curl -i -X POST http://localhost:3000/auth/signup \
     -H "Content-Type: application/json" \
-    -d '{"email": "USER@email.com","password": "PASSWORD"}'
+    -d '{"email": "USER@email.com","password": "PASSWORD"}' \
     -c cookies.txt`
 2. Log in using the same email and password from above:
   `curl -X POST http://localhost:3000/auth/login \
