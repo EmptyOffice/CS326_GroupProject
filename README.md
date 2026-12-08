@@ -1,6 +1,7 @@
 # CS326_GroupProject
 
 | Name | GitHub Username |
+| --- | --- |
 | William Bae | willibae |
 | Edelson Garcia | EmptyOffice |
 | Alexandria Anderson | alexandriaan-hub |
@@ -20,7 +21,7 @@ Instructions to run the server:
 - Clone the repository: `git clone https://github.com/EmptyOffice/CS326_GroupProject.git`
 - Navigate into the directory: `cd CS326_GroupProject`
 - Install dependencies: `npm install`
-- Start your MongoDB database (e.g., via Docker Desktop using the provided docker-compose.yml)
+- Start your MongoDB database. The provided `.devcontainer/docker-compose.yml` runs it for you when you open the repo in the dev container (VS Code or GitHub Codespaces: "Reopen in Container"). The `MONGO_URL` in `.env.example` is already set up for that.
 - Build the Tailwind CSS: `npm run build:css`
 - Copy the environment file: `cp .env.example .env` (then change `SESSION_SECRET` to any long random string)
 - Start the server: `npm start`
@@ -39,6 +40,16 @@ The Player Profiles page lets you create a tennis player profile and search thro
 * **Tailwind CSS:** Transitioned the frontend styling to Tailwind CSS (utilizing utility classes and breakpoints for a responsive, mobile-first design.)
 * **Jest Test Suite:** Implemented automated testing using Jest and `jest.unstable_mockModule` to mock the repository layer and independently verify service rules and controller logic.
 
+## System Diagram
+This is the final system diagram of the application as it stands at the end of the course. A request enters through `server.js`, which runs the `/health` route first, then static files and JSON parsing, then the session (stored in MongoDB), then sets `res.locals.user`. After that it goes through a route, a controller, a service, a repository and a Mongoose model to MongoDB, and the answer comes back up as an `Ok` or `Err` result that the controller turns into an HTTP status and HTML.
+
+- **Authentication (Sprint 4):** `routes/auth.js`, `authController.js`, `authService.js` and `usersRepository.js` handle signup, login and logout with bcrypt and sessions. The session is created in the controller, and the service never returns the password hash.
+- **Authorization (Sprint 4):** `requireLogin` runs at the route and returns `401` when nobody is logged in. Ownership is checked in the service (`isOwnerOrAdmin`), which returns `403` for a non-owner and non-admin.
+- **Sprint 5 changes:** contact is returned only to logged-in users, search can filter by availability, and each account can have one profile (`findByOwner`, `409` on a second one).
+- **Layers stay intact:** routes never talk to the database, business rules live in the services, and all persistence lives in the repositories.
+
+![System Diagram](./326_diagram_final.png)
+
 ## System Architecture
 
 ### Feature: Player Profiles API
@@ -47,11 +58,6 @@ The backend currently exposes API for managing player profiles at the `/api/prof
 - **Fetching Profiles:** Sending a `GET` request to `/api/profiles` returns an HTML partial (via EJS) of all registered players, designed to be swapped directly into the DOM using HTMX. You can also append query parameters to filter the results (e.g., `?name=william`, `?availability=weekends`, `?ustaRating=4.5`, or `?ustaRanking=10`). A player's contact is only included when the request comes from a logged-in user.
 - **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. You have to be logged in, otherwise it returns `401`. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0), `ustaRanking` (positive number), and `contact` (string, up to 100 characters).
 - **What Happens After:** The server's service layer intercepts the request to validate all fields. If the data is malformed or missing required fields, it returns a `400 Bad Request` with a descriptive error message. If the logged in user already has a profile, it returns `409 Conflict` and nothing gets saved. If the data is valid, the repository assigns the player a unique ID, saves the new profile to MongoDB, and returns a `201 Created` status containing the newly saved profile object.
-
-### API Request Flow
-Here is the path of how client requests like fetching or creating a profile flow through our application backend:
-
-![System Diagram](./326_diagram_sprint4.png)
 
 ###     Health check
 
