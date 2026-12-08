@@ -59,7 +59,7 @@ document.querySelector("#search-form").addEventListener("reset", () => {
     }, 0);
 });
 
-createForm.addEventListener("submit", async (event) => { 
+createForm?.addEventListener("submit", async (event) => { 
     event.preventDefault();
     const data = Object.fromEntries(new FormData(createForm)); 
     const button = createForm.querySelector("button");
