@@ -54,10 +54,6 @@ app.get('/login', (req, res) => {
   res.render('login');
 });
 
-app.get("/Matches", (req, res) => {
-  res.send("This is where tennis matches near you will go on.");
-});
-
 app.use('/api/profiles', profilesRouter);
 app.use('/auth', authRouter);
 
