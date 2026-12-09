@@ -26,6 +26,16 @@ Instructions to run the server:
 - Copy the environment file: `cp .env.example .env` (then change `SESSION_SECRET` to any long random string)
 - Start the server: `npm start`
 - Visit the server at http://localhost:3000
+- No seed step is required: the app starts with an empty database. Create an account at `/signup`. To make an account an admin, run `npm run make-admin -- <email>`.
+
+## Environment Variables
+The app reads three environment variables. Copy `.env.example` to `.env` to set them (`.env` is not committed to git).
+
+| Variable | What it is | Working value in the dev container | If it is missing |
+|---|---|---|---|
+| `MONGO_URL` | MongoDB connection string | `mongodb://dev:devpassword@mongo:27017/tennis?authSource=admin` (already in `.env.example`) | Falls back to that same dev container value. Outside the dev container, set it to your own MongoDB, for example `mongodb://localhost:27017/tennis`. |
+| `SESSION_SECRET` | Secret used to sign the login session cookie | Any long random string (for example 32+ random characters) | The server prints an error and exits, so copy `.env.example` to `.env` first. |
+| `PORT` | Port the server listens on | `3000` | Defaults to `3000`. |
 
 ## Feature: Player Profiles Page
 The Player Profiles page lets you create a tennis player profile and search through all the players that have signed up.
@@ -59,7 +69,7 @@ The backend currently exposes API for managing player profiles at the `/api/prof
 - **Creating a Profile:** Sending a `POST` request to `/api/profiles` creates a new player. You have to be logged in, otherwise it returns `401`. The request body must be a JSON object containing `name` (string), `age` (number, 14-100), `yearsPlayed` (number, 0+, and at most age minus 3), and `availability` (string). You may also optionally include `ustaRating` (1.0 - 7.0), `ustaRanking` (positive number), and `contact` (string, up to 100 characters).
 - **What Happens After:** The server's service layer intercepts the request to validate all fields. If the data is malformed or missing required fields, it returns a `400 Bad Request` with a descriptive error message. If the logged in user already has a profile, it returns `409 Conflict` and nothing gets saved. If the data is valid, the repository assigns the player a unique ID, saves the new profile to MongoDB, and returns a `201 Created` status containing the newly saved profile object.
 
-###     Health check
+### Health check
 
 `GET /health` is a public endpoint for deployment monitoring. It needs no login, cookie, or token, and always returns `200 OK` with JSON:
 
@@ -204,7 +214,7 @@ How to check:
 To run the automated tests for this application, run the following command in your terminal:
 `npm test`
 
-The tests run without a database (the repository is mocked) and are in `__tests__/`:
+The tests run without a database and without any environment variables set (the repository is mocked) and are in `__tests__/`:
 - `profilesService.test.js`: profile validation (including boundary values for age, years played and USTA rating, and the contact field), search (name and availability), delete, who can see a player's contact, and the authorization rule (owner, admin, and a non-owner getting `403`)
 - `health.test.js`: `GET /health` returns `200` JSON with `status: "ok"` and works with no cookie
 - `authService.test.js`: signup and login rules (missing email or password, short passwords, duplicate emails getting `409`, new accounts always being members, wrong passwords getting `401`, and the password hash never being sent back)
