@@ -17,13 +17,13 @@ Working agreement:
 - We will resolve disagreements by discussing in person and voting at the end.
 - We will meet on Fridays at 1:20pm weekly.
 
-Instructions to run the server:
+## Instructions to run the server
 - Clone the repository: `git clone https://github.com/EmptyOffice/CS326_GroupProject.git`
 - Navigate into the directory: `cd CS326_GroupProject`
 - Install dependencies: `npm install`
 - Start your MongoDB database. The provided `.devcontainer/docker-compose.yml` runs it for you when you open the repo in the dev container (VS Code or GitHub Codespaces: "Reopen in Container"). The `MONGO_URL` in `.env.example` is already set up for that.
 - Build the Tailwind CSS: `npm run build:css`
-- Copy the environment file: `cp .env.example .env` (then change `SESSION_SECRET` to any long random string)
+- Copy the environment file: `cp .env.example .env`, then set `SESSION_SECRET` in `.env` to a long random string. For example, `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` prints one. The full list of variables is under **Environment Variables** below.
 - Start the server: `npm start`
 - Visit the server at http://localhost:3000
 - No seed step is required: the app starts with an empty database. Create an account at `/signup`. To make an account an admin, run `npm run make-admin -- <email>`.
